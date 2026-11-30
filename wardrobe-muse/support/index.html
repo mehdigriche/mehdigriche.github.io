@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — Wardrobe Muse</title>
+  <meta name="description" content="Help and answers for Wardrobe Muse.">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="../icon.png" alt="">
+    <div>
+      <h1>Support</h1>
+      <p class="lede">Wardrobe Muse: Daily Outfits</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <p>Need help or found a bug? Email <a href="mailto:mehdigriche@gmail.com?subject=Wardrobe%20Muse%20support">mehdigriche@gmail.com</a>. Please include your iPhone model, your iOS version and the app version, which is shown in <em>Settings → About</em>.</p>
+  </div>
+
+  <h2>How does the stylist choose an outfit?</h2>
+  <p>The built-in stylist runs on your iPhone and works offline. For every combination of your clean clothes, it first rules out what can't work: shorts in the rain, gym kit at the office, a sweater with shorts. It then scores what's left on weather, occasion, colour harmony, matching formality, shoes, freshness (what you wore lately), patterns, your favourites, and the pairings you liked or disliked before. You see the three best outfits that differ from each other.</p>
+
+  <h2>How does the app know if a photo is trousers or a t-shirt?</h2>
+  <p>It uses Apple's built-in image recognition (Vision), which runs on your iPhone. The app cuts the garment out of the background, asks Vision what the picture shows, and maps the answer to a garment type, such as "jeans" to Jeans or "running shoe" to Running shoes. It also measures the garment's real colours. Everything it detects is only a suggestion: check the form before saving, and correct anything that's wrong. Plain backgrounds and one garment per photo give the best results.</p>
+
+  <h2>Why isn't a piece being suggested?</h2>
+  <p>It may be marked as in the laundry. Long-press it in Wardrobe and choose <em>Mark clean</em>, or use <em>Settings → Mark everything clean</em> after laundry day. It may also not suit today's weather or occasion: shorts aren't suggested when it's cool or wet, for example.</p>
+
+  <h2>What is "Claude — via my server"?</h2>
+  <p>Claude is an AI made by Anthropic. You can use it as your stylist in two ways. With <em>my API key</em>, the app talks to Anthropic directly using a key stored in your iPhone's Keychain. With <em>via my server</em>, the app talks to a small server you host, which holds the key instead, so it never sits on the phone. This is useful if several people or devices share one key. Either way, Claude sees only a text description of your clothes, never your photos.</p>
+
+  <h2>Do I need a subscription?</h2>
+  <p>No. The built-in stylist is free and works offline, and Apple Intelligence is free on supported iPhones. Claude is optional and uses your own Anthropic account.</p>
+
+  <h2>How do I delete my data?</h2>
+  <p><em>Settings → Delete all data</em> removes every garment, photo, outfit and saved key from your iPhone.</p>
+
+  <footer>
+    <nav class="links">
+      <a href="../">Wardrobe Muse</a>
+      <a href="../privacy/">Privacy Policy</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>
