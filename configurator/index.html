@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A size and options picker for your Shopify product page. Live in 7 days for a fixed $1,500.">
+<title>Custom-size configurator in 7 days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a measured drawing. Grid-paper ground, ink lines, dimension marks in mono; the live demo is the hero. */
+:root{
+  --paper:#eef1ee;
+  --sheet:#fbfcfa;
+  --ink:#14213a;
+  --ink-soft:#4c5870;
+  --line:#c5ccd3;
+  --blue:#1f4fd8;
+  --mark:#ffd84a;
+  --f-display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1626;--sheet:#172036;--ink:#e9edf5;--ink-soft:#a3aec4;--line:#34405c;--blue:#7fa2ff;--mark:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1626;--sheet:#172036;--ink:#e9edf5;--ink-soft:#a3aec4;--line:#34405c;--blue:#7fa2ff;--mark:#ffd84a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--f-body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:32px 32px;background-position:-1px -1px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sheet{background:var(--sheet);border:1.5px solid var(--ink);}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;font-weight:800}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.08;font-weight:700}
+h3{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-size:.82rem;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.hl{background:linear-gradient(transparent 58%,var(--mark) 58%);color:inherit}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hl{background:none;color:var(--mark)}}
+:root[data-theme="dark"] .hl{background:none;color:var(--mark)}
+
+header.top{padding:22px 0 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+header.top .mono{color:var(--ink-soft)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding:26px 0 40px;align-items:start}
+.hero-copy{display:flex;flex-direction:column;gap:18px;padding-top:10px}
+.hero-copy p.lead{font-size:1.15rem;max-width:34ch;color:var(--ink)}
+.terms{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:4px}
+.terms span{border:1.5px solid var(--ink);background:var(--sheet);padding:6px 10px}
+
+/* demo */
+.demo{padding:18px;display:flex;flex-direction:column;gap:16px}
+.demo-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ink-soft)}
+.stage{position:relative;height:250px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--paper)}
+.rug{position:relative;transition:width .25s ease,height .25s ease,background-color .25s ease;border:2px solid var(--ink)}
+.rug::after{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.55)}
+.dim{position:absolute;color:var(--ink);white-space:nowrap}
+.dim.w{left:0;right:0;top:-24px;text-align:center}
+.dim.l{top:50%;left:calc(100% + 8px);transform:translateY(-50%)}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.field .lab{display:flex;justify-content:space-between;gap:8px;color:var(--ink-soft)}
+.field output{color:var(--ink);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);margin:0;height:24px}
+select{font:inherit;font-size:.95rem;padding:8px 10px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);border-radius:0;width:100%}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:34px;height:34px;border:1.5px solid var(--ink);cursor:pointer;padding:0;border-radius:0}
+.swatches button[aria-pressed="true"]{outline:3px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1.5px solid var(--ink);padding-top:14px}
+.price{font-family:var(--f-display);font-weight:800;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.price small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.78rem;color:var(--ink-soft);margin-top:6px;letter-spacing:.02em}
+.btn{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:1.5px solid var(--ink);padding:12px 18px;cursor:pointer;border-radius:0}
+:root[data-theme="dark"] .btn{color:#0f1626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0f1626}}
+.cartline{min-height:1.4em;color:var(--ink-soft)}
+.note{color:var(--ink-soft)}
+
+section{padding:44px 0}
+.sec-head{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;max-width:44rem}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{padding:20px;display:flex;flex-direction:column;gap:12px}
+.card .mono{color:var(--ink-soft)}
+.thread{display:flex;flex-direction:column;gap:8px}
+.msg{border:1px solid var(--line);padding:9px 12px;max-width:92%;font-size:.95rem;background:var(--paper)}
+.msg.me{align-self:flex-end;border-color:var(--ink)}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.plain li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+ul.plain li::before{content:"";width:12px;height:12px;border:1.5px solid var(--ink);background:var(--mark);margin-top:7px}
+ul.no li::before{background:transparent}
+
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid var(--ink);background:var(--sheet)}
+.day{padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-width:0}
+.day:last-child{border-right:0}
+.day .mono{color:var(--blue);font-weight:500}
+.day p{font-size:.95rem}
+
+.pricebox{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:0}
+.pricebox>div{padding:24px}
+.pricebox .amount{border-right:1.5px solid var(--ink);display:flex;flex-direction:column;gap:10px;justify-content:center}
+.big{font-family:var(--f-display);font-weight:800;font-size:clamp(3rem,8vw,4.6rem);line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.split{display:flex;flex-direction:column;gap:6px}
+.split div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+
+details{border-bottom:1px solid var(--line);padding:14px 0}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+details p{margin-top:8px;max-width:65ch;color:var(--ink-soft)}
+
+.cta{padding:28px;display:flex;flex-direction:column;gap:14px;margin-bottom:56px}
+.cta p{max-width:58ch}
+footer{padding:0 0 40px;color:var(--ink-soft)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .days{grid-template-columns:minmax(0,1fr)}
+  .day{border-right:0;border-bottom:1px solid var(--line)}
+  .day:last-child{border-bottom:0}
+  .two,.pricebox{grid-template-columns:minmax(0,1fr)}
+  .pricebox .amount{border-right:0;border-bottom:1.5px solid var(--ink)}
+}
+@media (max-width:480px){
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .stage{height:210px}
+  .dim.l{left:auto;right:6px;background:var(--sheet);padding:0 4px}
+}
+@media (prefers-reduced-motion:reduce){.rug{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="mono">PRODUCT CONFIGURATOR FOR SHOPIFY</span>
+  <span class="mono">FIXED PRICE · 7 DAYS</span>
+</header>
+
+<div class="hero">
+  <div class="hero-copy">
+    <h1>Your customer wants <span class="hl">173 × 240 cm</span>. Let them order it without emailing you.</h1>
+    <p class="lead">I build a size and options picker on your product page. The shopper sets the measurements, sees the price, and pays. You get an order with every detail on it.</p>
+    <div class="terms mono">
+      <span>LIVE IN 7 DAYS</span><span>$1,500 FIXED</span><span>HALF UP FRONT, HALF WHEN LIVE</span>
+    </div>
+    <p class="note mono">Try the sample on this page. Yours uses your products, your sizes and your prices.</p>
+  </div>
+
+  <div class="sheet demo" aria-label="Sample configurator">
+    <div class="demo-head mono"><span>SAMPLE · WOOL RUG, MADE TO SIZE</span><span>EXAMPLE PRICES</span></div>
+    <div class="stage">
+      <div class="rug" id="rug">
+        <span class="dim w mono" id="dimW">170 cm</span>
+        <span class="dim l mono" id="dimL">240 cm</span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="field">
+        <label class="mono" for="width"><span>WIDTH</span><output id="outW">170 cm</output></label>
+        <input type="range" id="width" min="60" max="400" step="1" value="170">
+      </div>
+      <div class="field">
+        <label class="mono" for="length"><span>LENGTH</span><output id="outL">240 cm</output></label>
+        <input type="range" id="length" min="60" max="400" step="1" value="240">
+      </div>
+      <div class="field">
+        <label class="mono" for="material"><span>MATERIAL</span></label>
+        <select id="material">
+          <option value="wool" data-rate="120">Flat-weave wool · $120 / m²</option>
+          <option value="tufted" data-rate="165">Hand-tufted wool · $165 / m²</option>
+          <option value="jute" data-rate="85">Jute blend · $85 / m²</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="lab mono"><span>COLOUR</span><output id="outC">Clay</output></div>
+        <div class="swatches" id="swatches" role="group" aria-label="Colour">
+          <button type="button" data-c="#b9785a" data-n="Clay" aria-pressed="true" aria-label="Clay" style="background:#b9785a"></button>
+          <button type="button" data-c="#5f7d6b" data-n="Sage" aria-pressed="false" aria-label="Sage" style="background:#5f7d6b"></button>
+          <button type="button" data-c="#2f4a7a" data-n="Indigo" aria-pressed="false" aria-label="Indigo" style="background:#2f4a7a"></button>
+          <button type="button" data-c="#d9c9a6" data-n="Oat" aria-pressed="false" aria-label="Oat" style="background:#d9c9a6"></button>
+          <button type="button" data-c="#3a3a3f" data-n="Charcoal" aria-pressed="false" aria-label="Charcoal" style="background:#3a3a3f"></button>
+        </div>
+      </div>
+    </div>
+    <div class="buy">
+      <div class="price"><span id="price">$490</span><small id="calc">4.08 m² × $120</small></div>
+      <button type="button" class="btn" id="add">Add to cart</button>
+    </div>
+    <p class="cartline mono" id="cartline" role="status">The order line your team would receive appears here.</p>
+  </div>
+</div>
+
+<section>
+  <div class="sec-head">
+    <span class="mono">01 · TODAY</span>
+    <h2>A custom order should not take four emails.</h2>
+  </div>
+  <div class="two">
+    <div class="sheet card">
+      <span class="mono">WITHOUT A CONFIGURATOR</span>
+      <div class="thread">
+        <div class="msg">Hi, do you make this one in 173 by 240?</div>
+        <div class="msg me">Yes we can. Which colour and material?</div>
+        <div class="msg">Sage, the tufted one. How much is it?</div>
+        <div class="msg me">$685. I'll send you an invoice link tomorrow.</div>
+      </div>
+      <p class="note">Two days pass. Some shoppers buy. Many have moved on by the time the invoice arrives.</p>
+    </div>
+    <div class="sheet card">
+      <span class="mono">WITH ONE</span>
+      <ul class="plain">
+        <li>The shopper types the size and picks the options on the product page.</li>
+        <li>The price changes as they choose, using your own price rules.</li>
+        <li>They pay through your normal Shopify checkout.</li>
+        <li>The order arrives with width, length, material and colour written on the line.</li>
+      </ul>
+      <p class="note">Nobody on your side writes a quote.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="mono">02 · WHAT YOU GET</span>
+    <h2>One product type, fully set up, on your live store.</h2>
+  </div>
+  <div class="two">
+    <div class="sheet card">
+      <h3>Included</h3>
+      <ul class="plain">
+        <li>A configurator for one product type, for example rugs, tables, curtains or frames.</li>
+        <li>Up to 2 measurements and up to 4 option groups such as material, colour, finish, edge.</li>
+        <li>Your price rules: per m², per size band, or a surcharge per option.</li>
+        <li>Minimum and maximum sizes, so nobody orders what you cannot make.</li>
+        <li>Phone and desktop layouts that match your theme.</li>
+        <li>14 days of fixes after launch.</li>
+      </ul>
+    </div>
+    <div class="sheet card">
+      <h3>Not included</h3>
+      <ul class="plain no">
+        <li>3D models or photo-real previews.</li>
+        <li>A second product type. That is quoted separately, and costs less than the first.</li>
+        <li>A redesign of your theme or new product photos.</li>
+      </ul>
+      <p class="note">If your product needs more than this, I say so before you pay anything.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="mono">03 · THE 7 DAYS</span>
+    <h2>The clock starts when I have your price rules.</h2>
+  </div>
+  <div class="days">
+    <div class="day"><span class="mono">DAY 0</span><h3>20-minute call</h3><p>You show me one product and how you price it. You pay the first half.</p></div>
+    <div class="day"><span class="mono">DAY 1–2</span><h3>Rules on paper</h3><p>I write your sizes, options and prices as a table. You check it and correct it.</p></div>
+    <div class="day"><span class="mono">DAY 3–5</span><h3>Build</h3><p>I build on a copy of your theme. Your live store is not touched.</p></div>
+    <div class="day"><span class="mono">DAY 6</span><h3>Your test</h3><p>You place test orders on the copy and send me changes.</p></div>
+    <div class="day"><span class="mono">DAY 7</span><h3>Live</h3><p>We publish. You pay the second half once a real product page shows it.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="mono">04 · PRICE</span>
+    <h2>One price, agreed before work starts.</h2>
+  </div>
+  <div class="sheet pricebox">
+    <div class="amount">
+      <div class="big">$1,500</div>
+      <span class="mono">ONE-TIME · NO MONTHLY FEE TO ME</span>
+    </div>
+    <div class="split">
+      <div><span>To start</span><span class="mono">$750</span></div>
+      <div><span>When it is live on your store</span><span class="mono">$750</span></div>
+      <p class="note" style="margin-top:10px">For scale: at an average custom order of $500, three extra orders cover it.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="mono">05 · QUESTIONS</span>
+    <h2>What shop owners ask first.</h2>
+  </div>
+  <details>
+    <summary>Will it work with my theme?</summary>
+    <p>It is built for Shopify themes on Online Store 2.0, which covers most themes sold since 2021. I check yours before you pay.</p>
+  </details>
+  <details>
+    <summary>My pricing is not simply per square metre.</summary>
+    <p>Most made-to-measure pricing is one of three shapes: a rate per area or length, a table of size bands, or a base price plus surcharges. Send me how you quote today and I will tell you which one it is.</p>
+  </details>
+  <details>
+    <summary>What do I need to give you?</summary>
+    <p>A staff account with access to themes and products, your price rules, and about an hour of your time across the week.</p>
+  </details>
+  <details>
+    <summary>Can I change prices myself later?</summary>
+    <p>Yes. Rates, limits and options sit in settings you can edit from the Shopify admin, without code.</p>
+  </details>
+</section>
+
+<div class="sheet cta">
+  <span class="mono">NEXT STEP</span>
+  <h2>Reply with a link to one product.</h2>
+  <p>Answer the email this page came with and paste the link to one product you sell in custom sizes. Within one working day I tell you whether it fits the 7 days and the fixed price.</p>
+</div>
+
+<footer class="mono">Sample prices on this page are examples for a made-up rug, not a quote.</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var color={c:'#b9785a',n:'Clay'};
+  function fmt(n){return '$'+Math.round(n).toLocaleString('en-US')}
+  function draw(){
+    var w=+$('width').value,l=+$('length').value;
+    var opt=$('material').selectedOptions[0],rate=+opt.dataset.rate;
+    var area=w*l/10000,price=area*rate;
+    var stage=document.querySelector('.stage');
+    var maxW=stage.clientWidth-110,maxH=stage.clientHeight-70;
+    var k=Math.min(maxW/400,maxH/400);
+    var rug=$('rug');
+    rug.style.width=Math.max(18,w*k)+'px';
+    rug.style.height=Math.max(18,l*k)+'px';
+    rug.style.backgroundColor=color.c;
+    $('dimW').textContent=w+' cm';$('dimL').textContent=l+' cm';
+    $('outW').textContent=w+' cm';$('outL').textContent=l+' cm';
+    $('outC').textContent=color.n;
+    $('price').textContent=fmt(price);
+    $('calc').textContent=area.toFixed(2)+' m² × $'+rate;
+  }
+  ['width','length','material'].forEach(function(i){
+    $(i).addEventListener('input',draw);$(i).addEventListener('change',draw);
+  });
+  $('swatches').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    color={c:b.dataset.c,n:b.dataset.n};draw();
+  });
+  $('add').addEventListener('click',function(){
+    var m=$('material').selectedOptions[0].textContent.split(' · ')[0];
+    $('cartline').textContent='1 × Wool rug · '+$('width').value+' × '+$('length').value+' cm · '+m+' · '+color.n+' · '+$('price').textContent;
+  });
+  window.addEventListener('resize',draw);
+  draw();
+})();
+</script>
+</body>
+</html>
