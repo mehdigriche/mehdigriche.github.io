@@ -362,5 +362,13 @@ footer{padding:0 0 40px;color:var(--ink-soft)}
   draw();
 })();
 </script>
+<script>
+(function(){
+  var s=new URLSearchParams(location.search).get('s');
+  if(s&&/^[a-z0-9-]{1,40}$/.test(s)){
+    try{fetch('https://calovronigmeecvyflni.supabase.co/functions/v1/offer-view?s='+s,{keepalive:true}).catch(function(){})}catch(e){}
+  }
+})();
+</script>
 </body>
 </html>
